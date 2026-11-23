@@ -3,9 +3,9 @@
 // En prod : URL Railway codée en dur (Vercel ne peut pas proxifier vers Railway)
 const RAILWAY_URL = "https://exo-production-bdb515ba.up.railway.app";
 
-const API_URL = (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL)
+const API_URL = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL}/api`
-  : (typeof import.meta !== "undefined" && import.meta.env?.MODE === "production")
+  : import.meta.env.PROD
     ? `${RAILWAY_URL}/api`
     : "/api";
 
