@@ -1,15 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { matieresApi } from '../services/adminApi'
-
-// Requête directe pour les promotions (route backend = /promotions, pas /promos)
-async function fetchPromotions() {
-  const token = localStorage.getItem('exocraft_token')
-  const res = await fetch('/api/promotions', {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
-  if (!res.ok) return []
-  return res.json()
-}
+import { matieresApi, promosApi } from '../services/adminApi'
 
 const EtabContext = createContext({
   type: 'cycle_ing',
@@ -21,14 +11,18 @@ const EtabContext = createContext({
 })
 
 export function EtabProvider({ type = 'cycle_ing', children }) {
-  const [promos, setPromos] = useState([])
+  const [promos,   setPromos]   = useState([])
   const [matieres, setMatieres] = useState([])
 
   async function fetchData() {
     try {
-      const [p, m] = await Promise.all([fetchPromotions(), matieresApi.list()])
-      setPromos(p)
-      setMatieres(m)
+      // Utilise adminApi qui pointe vers Railway en production
+      const [p, m] = await Promise.all([
+        promosApi.list(),
+        matieresApi.list(),
+      ])
+      setPromos(Array.isArray(p) ? p : [])
+      setMatieres(Array.isArray(m) ? m : [])
     } catch (err) {
       console.error('[EtabProvider] fetch error:', err)
     }
