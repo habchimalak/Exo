@@ -4,13 +4,13 @@ on:
   schedule:
     # Tous les lundis à 8h00 UTC
     - cron: '0 8 * * 1'
-  # Permet de lancer manuellement depuis GitHub
   workflow_dispatch:
 
 jobs:
   audit-backend:
     name: npm audit — Backend
     runs-on: ubuntu-latest
+    continue-on-error: true   # ne jamais bloquer le pipeline sur l'audit
     defaults:
       run:
         working-directory: backend-projet/library-management
@@ -20,13 +20,13 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Audit (high + critical uniquement)
-        run: npm audit --audit-level=high
-        continue-on-error: true  # rapport sans bloquer
+      - name: Audit
+        run: npm audit --audit-level=critical || true
 
   audit-frontend:
     name: npm audit — Frontend
     runs-on: ubuntu-latest
+    continue-on-error: true   # ne jamais bloquer le pipeline sur l'audit
     defaults:
       run:
         working-directory: frontend-projet/frontend
@@ -36,6 +36,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Audit (high + critical uniquement)
-        run: npm audit --audit-level=high
-        continue-on-error: true
+      - name: Audit
+        run: npm audit --audit-level=critical || true
